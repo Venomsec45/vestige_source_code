@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vestige - Log In</title>
-    <link rel="stylesheet" href="/css_design/login.css?v=2">
+    <link rel="stylesheet" href="/css_design/login.css?v=3">
+    <script src="/html_pages/javascript/log_in.js" defer></script>
 </head>
 <body class="auth_page">
     <header class="logo_position">
@@ -17,7 +18,8 @@
 
             <div class="field">
                 <label class="text_form" for="email">Email</label>
-                <input class="text_input" id="email" name="email" type="email" autocomplete="email" required>
+                <input class="text_input" id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email_hint" required>
+                <p class="field_hint" id="email_hint" aria-live="polite">Format: name@example.com</p>
             </div>
             <div class="field">
                 <label class="text_form" for="password">Password</label>
