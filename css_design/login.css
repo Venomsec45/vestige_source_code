@@ -142,3 +142,32 @@
 .form-design .switch_link {
     margin-top: 0;
 }
+
+/* ---------- Input feedback (driven by /html_pages/javascript/log_in.js) ---------- */
+
+.text_input::placeholder {
+    color: #8a8a8a;
+}
+
+.text_input.is_valid {
+    border-color: #2e7d32;
+}
+
+.text_input.is_invalid {
+    border-color: #b3261e;
+}
+
+.field_hint {
+    margin: 0;
+    font-size: 13px;
+    color: #5a554c;
+}
+
+.field_hint.is_ok {
+    color: #2e7d32;
+}
+
+.field_hint.is_error {
+    font-weight: 600;
+    color: #b3261e;
+}
