@@ -1,6 +1,8 @@
 # Third party libraries
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, field_validator
 from fastapi import FastAPI, Form, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
@@ -10,16 +12,16 @@ from prometheus_client import Counter, generate_latest
 import mysql.connector
 import jwt
 import bcrypt
+import redis
 
 # Libraries from a module
 from database.db_connection import connect_to_db
-from security.hash_token import hashed_token_generate
-from security.password_sha256_hash import hash_256_password
+from database.redis_connection import redis_db
 
 # Standard libraries
 from pathlib import Path
 from contextlib import contextmanager
-import hmac
+import re
 import secrets
 import string
 import os
@@ -52,6 +54,7 @@ app = FastAPI()
 # For fetching pictures and css design
 app.mount("/css_design", StaticFiles(directory=BASE_DIR / "css_design"), name="css")
 app.mount("/html_pages/pictures", StaticFiles(directory=BASE_DIR / "html_pages" / "pictures"), name="picture")
+app.mount("/html_pages/javascript", StaticFiles(directory=BASE_DIR / "html_pages" / "javascript"), name="javascript")
 
 
 # The structure of the data for the signup page
@@ -63,12 +66,31 @@ class User(BaseModel):
     age: Annotated[int, Field(ge=18, le=90)]
     country: str
 
+    # Same rules as PASSWORD_RULES in html_pages/javascript/log_in.js.
+    # The browser check can be skipped, so the server must check again.
+    @field_validator("password")
+    @classmethod
+    def password_is_strong(cls, value: str) -> str:
+        if not re.search(r"[a-z]", value):
+            raise ValueError("add a lowercase letter (a-z)")
+        if not re.search(r"[A-Z]", value):
+            raise ValueError("add an uppercase letter (A-Z)")
+        if not re.search(r"[0-9]", value):
+            raise ValueError("add a number (0-9)")
+        if not re.search(r"[^A-Za-z0-9\s]", value):
+            raise ValueError("add a special character (!@#$)")
+        # bcrypt only reads the first 72 bytes and newer versions raise an error
+        if len(value.encode()) > 72:
+            raise ValueError("use at most 72 characters")
+        return value
+
 
 class Contact(BaseModel):
     first_name: Annotated[str, Field(min_length=3)]
     last_name: Annotated[str, Field(min_length=3)]
     email: EmailStr
-    contact_number: Annotated[int, Field(ge=1000000000)]
+    # A string, not an int: an int drops the leading zero of numbers like 09171234567
+    contact_number: Annotated[str, Field(pattern=r"^[0-9]{10,15}$")]
 
 def create_jwt_token(artist_id: int, token_version: int) -> str:
     now = dt.now(timezone.utc)
@@ -133,7 +155,14 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 def verify_password(password: str, hashed_password: str) -> bool:
-    return bcrypt.checkpw(password.encode(), hashed_password.encode())
+    try:
+        return bcrypt.checkpw(password.encode(), hashed_password.encode())
+    except ValueError:  # e.g. a password longer than bcrypt's 72-byte limit
+        return False
+
+# Checked against when the email doesn't exist, so a wrong email takes as long
+# as a wrong password and attackers can't tell which emails are registered
+DUMMY_PASSWORD_HASH = hash_password(secrets.token_hex(16))
 
 # Database connection
 @contextmanager
@@ -151,6 +180,27 @@ def db_cursor(dictionary=False):
     finally: # Whether the connection was successful or not successful
         cursor.close() # Stops querying session
         db.close() # Stops database session
+
+
+# Without this, a form that fails validation (e.g. a weak password) shows the
+# user a raw JSON error. This re-shows the form page with a readable message.
+FORM_PAGES = {"/signup/v1": "sign_up.html", "/contact/v1": "contact.html"}
+
+@app.exception_handler(RequestValidationError)
+async def form_validation_error(request: Request, exc: RequestValidationError):
+    page = FORM_PAGES.get(request.url.path)
+    if page is None:
+        return await request_validation_exception_handler(request, exc)
+
+    first_error = exc.errors()[0]
+    field = str(first_error["loc"][-1]).replace("_", " ").capitalize()
+    reason = first_error["msg"].removeprefix("Value error, ")
+    return templates.TemplateResponse(
+        request=request,
+        name=page,
+        context={"error": f"{field}: {reason}"},
+        status_code=422
+    )
 
 
 # Collects user metrics then stores them then sends to the grafana client
@@ -179,7 +229,9 @@ def redirection(request: Request):
 def user_homepage(request: Request):
     user = get_current_user(request)
     if not user:
-        return RedirectResponse(url="/home", status_code=301)
+        # 303, not 301: browsers remember a 301 forever and would skip this
+        # page even after the user logs in
+        return RedirectResponse(url="/home", status_code=303)
 
     return templates_2.TemplateResponse(
         request=request,
@@ -189,30 +241,18 @@ def user_homepage(request: Request):
 
 # Homepage
 @app.get("/home", response_class=HTMLResponse)
-async def home(request: Request, response: Response):
+async def home(request: Request):
     requests_data.inc()
     return templates.TemplateResponse(request=request, name="homepage.html")
 
 # Homepage when session cookie needs to be removed
 @app.post("/home", response_class=HTMLResponse)
 def logout(request: Request):
-    requests_data.inc()
-    db = connect_to_db()
-    cursor = db.cursor()
     user = get_current_user(request)
-    try:
+    with db_cursor() as cursor:
         if user:
             cursor.execute("UPDATE users SET token_version = token_version + 1 WHERE artist_id = %s", (user["artist_id"], ))
-            db.commit()
 
-    except Exception:
-        db.rollback()
-        raise
-
-    finally:
-        cursor.close()
-        db.close()
-    
     webpage = templates.TemplateResponse(request=request, name="homepage.html")
     webpage.delete_cookie(key=SESSION_COOKIE, path="/", samesite="lax")
     return webpage
@@ -324,15 +364,19 @@ def login_submit(request: Request, email: str = Form(), password: str = Form()):
             cursor.execute("SELECT artist_id, token_version, password FROM users WHERE email = %s", (email,))
             user = cursor.fetchone()
 
-            # Constant-time comparison so response timing doesn't leak hash info
-            if user is None or not verify_password(hash_password(password), user["password"]):
+            # Always run bcrypt, even for an unknown email, so the response
+            # time doesn't reveal whether the email is registered
+            if user is None:
+                verify_password(password, DUMMY_PASSWORD_HASH)
+                return login_failed
+            if not verify_password(password, user["password"]):
                 return login_failed
 
             # New token on every login so an old/stolen cookie stops working
             session_token = create_jwt_token(user["artist_id"], user["token_version"])
             cursor.execute(
                 "UPDATE users SET session_id = %s, expires_at = %s WHERE email = %s",
-                (session_token, expiration_date(), user["email"])
+                (session_token, expiration_date(), email)
             )
     except mysql.connector.IntegrityError:
         return login_failed
