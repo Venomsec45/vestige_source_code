@@ -151,6 +151,75 @@
     border-radius: 20px;
 }
 
+/* ---------- Input feedback (driven by /html_pages/javascript/log_in.js) ---------- */
+
+.text_input::placeholder {
+    color: #8a8a8a;
+}
+
+.text_input.is_valid {
+    border-color: #2e7d32;
+}
+
+.text_input.is_invalid {
+    border-color: #b3261e;
+}
+
+.field_hint {
+    margin: 0;
+    font-size: 13px;
+    color: #5a554c;
+}
+
+.field_hint.is_ok {
+    color: #2e7d32;
+}
+
+.field_hint.is_error {
+    font-weight: 600;
+    color: #b3261e;
+}
+
+/* Password requirement checker: 5 lines in one row, one per requirement met */
+
+.password_meter {
+    display: flex;
+    gap: 6px;
+}
+
+.meter_bar {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background-color: #d6d6d6;
+    transition: background-color 0.2s;
+}
+
+.meter_bar.is_met {
+    background-color: #2e7d32;
+}
+
+/* Country dropdown: hide the browser arrow and draw our own on the right */
+
+.select_input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 42px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231A1A1A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+}
+
+.select_input.is_placeholder {
+    color: #8a8a8a;
+}
+
+.select_input option {
+    color: #1A1A1A;
+}
+
 @media (max-width: 480px) {
     .form_design {
         grid-template-columns: 1fr;

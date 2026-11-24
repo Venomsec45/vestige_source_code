@@ -49,6 +49,7 @@
             <div class="button_layout">
                 <button class="button_submit" type="submit">Submit</button>
             </div>
+            {% if error %}<p class="form_message" role="alert">{{ error }}</p>{% endif %}
             {% if sent_message %}<p class="form_message" role="status">{{ sent_message }}</p>{% endif %}
         </form>
     </main>
