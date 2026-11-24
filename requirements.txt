@@ -4,3 +4,4 @@ python-multipart
 prometheus_client
 PyJWT
 bcrypt
+redis
