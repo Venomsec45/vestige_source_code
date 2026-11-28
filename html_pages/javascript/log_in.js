@@ -184,4 +184,20 @@
         country.addEventListener("change", markCountry);
         markCountry();
     }
+
+
+    // ---------- Show / hide password (log in and sign up) ----------
+
+    // The eye button flips the password input between hidden dots and plain
+    // text. aria-pressed tells screen readers whether the password is visible.
+    const passwordToggle = document.querySelector(".password_toggle");
+
+    if (password && passwordToggle) {
+        passwordToggle.addEventListener("click", function () {
+            const showing = password.type === "text";
+            password.type = showing ? "password" : "text";
+            passwordToggle.setAttribute("aria-pressed", String(!showing));
+            passwordToggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        });
+    }
 })();
