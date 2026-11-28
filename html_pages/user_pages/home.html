@@ -4,7 +4,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Vestige - Welcome</title>
-        <link rel="stylesheet" href="/css_design/user_page_css/home.css?v=4">
+        <link rel="stylesheet" href="/css_design/user_page_css/home.css?v=5">
+        <script src="/html_pages/javascript/user_home.js?v=1" defer></script>
     </head>
     <body>
         <header class="site_header">
@@ -12,15 +13,6 @@
                 <img src="/html_pages/pictures/vestige_logo.png" alt="Vestige logo">
             </a>
             <div class="header_actions">
-                <form class="header_search" role="search" action="/search" method="GET">
-                    <label for="site_search" class="visually_hidden">Search Vestige</label>
-                    <input id="site_search" name="q" type="search" placeholder="Search artists, posts and events" autocomplete="off" maxlength="100">
-                    <button class="search_button" type="submit" aria-label="Search">
-                        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-                        </svg>
-                    </button>
-                </form>
                 <form action="/home" method="POST">
                     <button class="logout_button" type="submit">Log out</button>
                 </form>
@@ -31,9 +23,54 @@
             <div class="sub_part_1">
                 <h1>Welcome to our community, {{first_name}}</h1>
                 <p>You are now registered as a Vestige artist. The Vestige ARTGO event will take place in California, USA. Keep your number safe, and have a safe and happy trip.</p>
-                <p>Number: {{hash_num}}</p>
+                <p>Number: <span id="reg_number">{{hash_num}}</span></p>
             </div>
         </main>
+
+        <section class="section next_steps" aria-labelledby="steps_heading">
+            <div class="steps_top">
+                <h2 id="steps_heading">Your next steps</h2>
+                <p class="steps_progress" id="steps_progress" aria-live="polite">0 of 3 done</p>
+            </div>
+            <div class="progress_track" aria-hidden="true"><span class="progress_fill" id="progress_fill"></span></div>
+            <ol class="step_list">
+                <li class="step" data-step="number">
+                    <span class="step_marker"><svg class="step_check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg><span class="step_num">1</span></span>
+                    <div class="step_body">
+                        <h3>Save your registration number</h3>
+                        <p>You need it to check in on Day 1.</p>
+                        <p class="step_status">To do</p>
+                    </div>
+                    <button class="step_button" type="button" id="copy_number">Copy number</button>
+                </li>
+                <li class="step" data-step="schedule">
+                    <span class="step_marker"><svg class="step_check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg><span class="step_num">2</span></span>
+                    <div class="step_body">
+                        <h3>Read the event schedule</h3>
+                        <p>See what happens on each of the three days.</p>
+                        <p class="step_status">To do</p>
+                    </div>
+                    <a class="step_button" href="#schedule_heading">View schedule</a>
+                </li>
+                <li class="step" data-step="checklist">
+                    <span class="step_marker"><svg class="step_check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg><span class="step_num">3</span></span>
+                    <div class="step_body">
+                        <h3>Go through the travel checklist</h3>
+                        <p>ID, artwork packing, your bio and travel plans.</p>
+                        <p class="step_status">To do</p>
+                    </div>
+                    <a class="step_button" href="#checklist_heading">Open checklist</a>
+                </li>
+                <li class="step step_soon">
+                    <span class="step_marker"><span class="step_num">4</span></span>
+                    <div class="step_body">
+                        <h3>Upload your artworks (up to 3)</h3>
+                        <p>Add the pieces you will exhibit in the main hall.</p>
+                    </div>
+                    <span class="soon_badge">Coming soon</span>
+                </li>
+            </ol>
+        </section>
 
         <section class="section event_info" aria-labelledby="event_heading">
             <h2 id="event_heading">About Vestige ARTGO</h2>
