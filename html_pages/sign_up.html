@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vestige - Sign Up</title>
-    <link rel="stylesheet" href="/css_design/signup.css?v=5">
+    <link rel="stylesheet" href="/css_design/signup.css?v=6">
     <script src="/html_pages/javascript/log_in.js?v=2" defer></script>
 </head>
 <body class="auth_page">
@@ -14,22 +14,23 @@
     <main class="main_body">
         <form class="form_border" method="POST" action="/signup/v1">
             <h1 class="text_2">Sign Up</h1>
-            <p class="text_3">Create an account to access our services, share art, and enjoy</p>
+            <p class="text_3">Create an account to share your art and discover other artists.</p>
+            <p class="required_note">All fields are required.</p>
 
             <div class="form_design">
                 <div class="field">
-                    <label class="text_form" for="first_name">First Name</label>
+                    <label class="text_form" for="first_name">First name</label>
                     <input class="text_input" id="first_name" name="first_name" type="text" minlength="3" maxlength="8" autocomplete="given-name" required>
                 </div>
                 <div class="field">
-                    <label class="text_form" for="last_name">Last Name</label>
+                    <label class="text_form" for="last_name">Last name</label>
                     <input class="text_input" id="last_name" name="last_name" type="text" minlength="3" maxlength="8" autocomplete="family-name" required>
                 </div>
-                <div class="field">
+                <div class="field field_full">
                     <label class="text_form" for="email">Email</label>
                     <input class="text_input" id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email_hint" required>
                 </div>
-                <div class="field">
+                <div class="field field_full">
                     <label class="text_form" for="password">Password</label>
                     <div class="password_wrap">
                         <input class="text_input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password_hint" required>
@@ -49,7 +50,8 @@
                 </div>
                 <div class="field">
                     <label class="text_form" for="age">Age</label>
-                    <input class="text_input" id="age" name="age" type="number" min="18" max="90" step="1" inputmode="numeric" placeholder="18 - 90" aria-describedby="age_hint" required>
+                    <input class="text_input" id="age" name="age" type="number" min="18" max="90" step="1" inputmode="numeric" placeholder="e.g. 25" aria-describedby="age_hint" required>
+                    <p class="field_hint" id="age_hint">You must be 18 to 90 years old.</p>
                 </div>
                 <div class="field">
                     <label class="text_form" for="country">Country</label>
@@ -77,7 +79,6 @@
                     </select>
                 </div>
             </div>
-            <br><br>
 
             <div class="button_position">
                 <button class="button_submit" type="submit">Create account</button>

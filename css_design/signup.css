@@ -116,7 +116,7 @@
     color: #8f6806;
 }
 
-/* ---------- Sign up card ---------- */
+/* ---------- Sign up card (Figma: Sign Up) ---------- */
 
 .form_border {
     width: min(100%, 520px);
@@ -126,29 +126,42 @@
     border-radius: 20px;
 }
 
+.required_note {
+    margin: -16px 0 20px;
+    font-size: 13px;
+    text-align: center;
+    color: #5a554c;
+}
+
 .form_design {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px 16px;
 }
 
-.text_input {
-    border-radius: 20px;
+.field_full {
+    grid-column: 1 / -1;
 }
 
-.hint {
-    margin: 14px 0 20px;
-    font-size: 13px;
-    color: #5a554c;
+.text_input {
+    border-radius: 10px;
 }
 
 .button_position {
     display: flex;
-    justify-content: center;
+    margin-top: 24px;
 }
 
 .button_submit {
-    border-radius: 20px;
+    width: 100%;
+    min-height: 52px;
+    background-color: #c8930f;
+    border-radius: 10px;
+}
+
+.button_submit:focus-visible {
+    outline: 3px solid #1A1A1A;
+    outline-offset: 2px;
 }
 
 /* ---------- Input feedback (driven by /html_pages/javascript/log_in.js) ---------- */

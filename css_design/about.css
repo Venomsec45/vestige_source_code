@@ -98,35 +98,228 @@ img {
     text-decoration: none;
 }
 
-/* ---------- About content ---------- */
+/* ---------- About content (Figma: About) ---------- */
 
 .adjust_body {
-    max-width: 900px;
+    width: min(100% - 32px, 760px);
     margin: 0 auto;
-    padding: clamp(40px, 7vw, 96px) clamp(16px, 5vw, 64px);
+    padding: clamp(40px, 6vw, 72px) 0 48px;
 }
 
 .text_size {
-    margin: 0 0 24px;
-    font-size: clamp(40px, 7vw, 70px);
-    line-height: 1.1;
+    margin: 0 0 12px;
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.15;
 }
 
-.break_line {
-    max-width: 65ch;
+.history_intro {
+    max-width: 60ch;
     margin: 0 0 24px;
-    font-size: clamp(18px, 2vw, 22px);
+    font-size: 18px;
+    color: #5a554c;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 0 0 32px;
+    padding: 0;
+    list-style: none;
+}
+
+.stat {
+    padding: 14px 16px;
+    background-color: #f6ecd2;
+    border: 2px solid #1A1A1A;
+    border-radius: 12px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.stat span {
+    font-size: 13px;
+    color: #3a3732;
+}
+
+/* Timeline: number circle and gold rail on the left, card on the right */
+.timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.timeline_step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+    padding-bottom: 20px;
+}
+
+.timeline_step::before {
+    content: "";
+    position: absolute;
+    top: 44px;
+    bottom: 0;
+    left: 19px;
+    width: 2px;
+    background-color: #c8930f;
+}
+
+.timeline_step:last-child::before {
+    display: none;
+}
+
+.step_number {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #1A1A1A;
+    border-radius: 50%;
+}
+
+.step_card {
+    padding: 20px 24px;
+    background-color: #ffffff;
+    border: 2px solid #1A1A1A;
+    border-radius: 16px;
+}
+
+.step_head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.step_icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: #8a6200;
+    background-color: #f6ecd2;
+    border-radius: 10px;
+}
+
+.step_meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 4px;
+}
+
+.pill {
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+}
+
+.pill_date {
+    color: #1A1A1A;
+    background-color: #faf7f0;
+    border: 1px solid #e3dccb;
+}
+
+.pill_milestone {
+    color: #6b4e04;
+    background-color: #f6ecd2;
+}
+
+.pill_challenge {
+    color: #b42318;
+    background-color: #fdecea;
+}
+
+.pill_recovery {
+    color: #1f6f66;
+    background-color: #e3f3f0;
+}
+
+.pill_project,
+.pill_testing {
+    color: #553cc8;
+    background-color: #ede9ff;
+}
+
+.pill_launch {
+    color: #1A1A1A;
+    background-color: #c8930f;
+}
+
+.step_title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.step_text {
+    margin: 0;
+    font-size: 16px;
     line-height: 1.7;
+    color: #3a3732;
+}
+
+/* Last step: the official launch, highlighted in dark */
+.step_launch .step_number {
+    color: #1A1A1A;
+    background-color: #c8930f;
+    border: 2px solid #1A1A1A;
+}
+
+.step_launch .step_card {
+    color: #ffffff;
+    background-color: #1A1A1A;
+}
+
+.step_launch .step_icon {
+    color: #1A1A1A;
+    background-color: #c8930f;
+}
+
+.step_launch .pill_date {
+    color: #ffffff;
+    background-color: #3a3732;
+    border-color: #3a3732;
+}
+
+.step_launch .step_text {
+    color: #e7e2d7;
 }
 
 .disclaimer {
-    max-width: 65ch;
-    margin: 0;
+    margin: 16px 0 0;
     padding: 12px 16px;
-    font-size: 14px;
+    font-size: 13px;
     color: #5a554c;
     background-color: #faf7f0;
-    border-left: 3px solid #c8930f;
+    border-left: 4px solid #c8930f;
+}
+
+@media (max-width: 640px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .timeline_step {
+        grid-template-columns: 1fr;
+    }
+
+    .timeline_step::before,
+    .step_number {
+        display: none;
+    }
 }
 
 /* ---------- Footer ---------- */
