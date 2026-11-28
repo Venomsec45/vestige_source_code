@@ -8,7 +8,11 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from datetime import datetime as dt, timedelta, timezone
 from typing import Annotated
-from prometheus_client import Counter, generate_latest
+try:
+    from prometheus_client import Counter, generate_latest
+    METRICS_AVAILABLE = True
+except ImportError:
+    METRICS_AVAILABLE = False  # Metrics are optional, the app still runs
 import mysql.connector
 import jwt
 import bcrypt
@@ -39,10 +43,18 @@ JWT_SECRET = os.environ.get("JWT_SECRET") if os.environ.get("JWT_SECRET") else s
 JWT_ALGORITHM = "HS256" # Commonly used JWT algorithm
 
 # Used for storing metrics or user data
-requests_data = Counter(
-    "fastapi_requests_total",
-    "Total number of requests"
-)
+class NoMetrics:
+    # Stand-in used when prometheus_client is not installed
+    def inc(self, *args, **kwargs) -> None:
+        pass
+
+if METRICS_AVAILABLE:
+    requests_data = Counter(
+        "fastapi_requests_total",
+        "Total number of requests"
+    )
+else:
+    requests_data = NoMetrics()
 
 # Stores the html pages
 templates = Jinja2Templates(directory=BASE_DIR / "html_pages")
@@ -205,12 +217,13 @@ async def form_validation_error(request: Request, exc: RequestValidationError):
 
 # Collects user metrics then stores them then sends to the grafana client
 # Optional to install grafana client but recommended
-@app.get("/metrics")
-def metrics():
-    return Response(
-        generate_latest(),
-        media_type="text/plain"
-    )
+if METRICS_AVAILABLE:
+    @app.get("/metrics")
+    def metrics():
+        return Response(
+            generate_latest(),
+            media_type="text/plain"
+        )
 
 
 @app.get("/")
@@ -341,6 +354,39 @@ def signup_submit(user: Annotated[User, Form()], request: Request):
     set_session_cookie(success_response, session_token)
     return success_response
 
+
+# Login rate limit (stored in Redis, notes expire on their own)
+LOGIN_MAX_FAILS = 5
+LOGIN_LOCK_SECONDS = 15 * 60
+
+# If there is an IP address or the IP address is unknown
+def login_fail_key(request: Request, email: str) -> str:
+    ip = request.client.host if request.client else "unknown"
+    return f"login_fail:{ip}:{email.strip().lower()}"
+
+def login_is_locked(key: str) -> bool:
+    # Fails open: if Redis is down, login still works
+    try:
+        count = redis_db().get(key)
+    except redis.RedisError:
+        return False
+    return count is not None and int(count) >= LOGIN_MAX_FAILS
+
+def login_record_failure(key: str) -> None:
+    try:
+        pipe = redis_db().pipeline()
+        pipe.incr(key)
+        pipe.expire(key, LOGIN_LOCK_SECONDS)
+        pipe.execute()
+    except redis.RedisError:
+        pass
+
+def login_clear_failures(key: str) -> None:
+    try:
+        redis_db().delete(key)
+    except redis.RedisError:
+        pass
+
 # Shows the login page
 @app.get("/login/v1", response_class=HTMLResponse)
 async def login_page(request: Request):
@@ -359,6 +405,15 @@ def login_submit(request: Request, email: str = Form(), password: str = Form()):
         status_code=401
     )
 
+    fail_key = login_fail_key(request, email)
+    if login_is_locked(fail_key):
+        return templates.TemplateResponse(
+            request=request,
+            name="log_in.html",
+            context={"error": "Too many failed attempts. Try again in 15 minutes."},
+            status_code=429
+        )
+
     try:
         with db_cursor(True) as cursor:
             cursor.execute("SELECT artist_id, token_version, password FROM users WHERE email = %s", (email,))
@@ -368,8 +423,10 @@ def login_submit(request: Request, email: str = Form(), password: str = Form()):
             # time doesn't reveal whether the email is registered
             if user is None:
                 verify_password(password, DUMMY_PASSWORD_HASH)
+                login_record_failure(fail_key)
                 return login_failed
             if not verify_password(password, user["password"]):
+                login_record_failure(fail_key)
                 return login_failed
 
             # New token on every login so an old/stolen cookie stops working
@@ -381,6 +438,7 @@ def login_submit(request: Request, email: str = Form(), password: str = Form()):
     except mysql.connector.IntegrityError:
         return login_failed
 
+    login_clear_failures(fail_key)
     success_response = RedirectResponse(url="/user_home", status_code=303)
     # The cookie must go on the response that is actually returned
     set_session_cookie(success_response, session_token)
