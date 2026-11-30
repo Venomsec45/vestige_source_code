@@ -72,10 +72,15 @@
     }
 
     // Steps 2 and 3: done once the user opens the section
-    document.querySelectorAll('.step[data-step] a.step_button').forEach(function (link) {
+    document.querySelectorAll('.step[data-step] a.step_button:not([data-done-on-save])').forEach(function (link) {
         link.addEventListener("click", function () {
             markDone(link.closest(".step").dataset.step);
         });
+    });
+
+    // Step 4: done when label_studio.js saves a readable label
+    document.addEventListener("vestige:step-done", function (event) {
+        markDone(event.detail);
     });
 
     render();

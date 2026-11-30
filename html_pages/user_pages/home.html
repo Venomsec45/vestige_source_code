@@ -4,8 +4,9 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Vestige - Welcome</title>
-        <link rel="stylesheet" href="/css_design/user_page_css/home.css?v=5">
-        <script src="/html_pages/javascript/user_home.js?v=1" defer></script>
+        <link rel="stylesheet" href="/css_design/user_page_css/home.css?v=6">
+        <script src="/html_pages/javascript/user_home.js?v=2" defer></script>
+        <script src="/html_pages/javascript/label_studio.js?v=1" defer></script>
     </head>
     <body>
         <header class="site_header">
@@ -30,7 +31,7 @@
         <section class="section next_steps" aria-labelledby="steps_heading">
             <div class="steps_top">
                 <h2 id="steps_heading">Your next steps</h2>
-                <p class="steps_progress" id="steps_progress" aria-live="polite">0 of 3 done</p>
+                <p class="steps_progress" id="steps_progress" aria-live="polite">0 of 4 done</p>
             </div>
             <div class="progress_track" aria-hidden="true"><span class="progress_fill" id="progress_fill"></span></div>
             <ol class="step_list">
@@ -61,8 +62,17 @@
                     </div>
                     <a class="step_button" href="#checklist_heading">Open checklist</a>
                 </li>
+                <li class="step" data-step="label">
+                    <span class="step_marker"><svg class="step_check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10"/></svg><span class="step_num">4</span></span>
+                    <div class="step_body">
+                        <h3>Design your exhibit label</h3>
+                        <p>Style the label that sits next to your artwork, then save it.</p>
+                        <p class="step_status">To do</p>
+                    </div>
+                    <a class="step_button" href="#label_heading" data-done-on-save>Open designer</a>
+                </li>
                 <li class="step step_soon">
-                    <span class="step_marker"><span class="step_num">4</span></span>
+                    <span class="step_marker"><span class="step_num">5</span></span>
                     <div class="step_body">
                         <h3>Upload your artworks (up to 3)</h3>
                         <p>Add the pieces you will exhibit in the main hall.</p>
@@ -70,6 +80,83 @@
                     <span class="soon_badge">Coming soon</span>
                 </li>
             </ol>
+        </section>
+
+        <section class="section label_studio" aria-labelledby="label_heading">
+            <h2 id="label_heading">Try it yourself: design your exhibit label</h2>
+            <p class="section_intro">This label sits next to your artwork in the gallery hall. Change the style and the preview updates right away.</p>
+
+            <div class="studio">
+                <form class="studio_controls" id="label_form" novalidate>
+                    <div class="studio_field">
+                        <label for="label_title">Artwork title</label>
+                        <input class="studio_input" id="label_title" type="text" maxlength="40" value="Untitled" autocomplete="off" aria-describedby="title_count">
+                        <p class="field_hint" id="title_count">8 of 40 characters</p>
+                    </div>
+
+                    <div class="studio_row">
+                        <div class="studio_field">
+                            <label for="label_color">Text color</label>
+                            <input class="color_input" id="label_color" type="color" value="#1a1a1a">
+                        </div>
+                        <div class="studio_field">
+                            <label for="label_bg">Background color</label>
+                            <input class="color_input" id="label_bg" type="color" value="#ffffff">
+                        </div>
+                    </div>
+
+                    <div class="studio_field">
+                        <label for="label_opacity">Text opacity <output id="opacity_value" for="label_opacity">100%</output></label>
+                        <input class="range_input" id="label_opacity" type="range" min="40" max="100" step="5" value="100">
+                    </div>
+
+                    <div class="studio_field">
+                        <label for="label_size">Font size <output id="size_value" for="label_size">22px</output></label>
+                        <input class="range_input" id="label_size" type="range" min="16" max="32" step="1" value="22">
+                    </div>
+
+                    <div class="studio_field">
+                        <label for="label_font">Font family</label>
+                        <select class="studio_input" id="label_font">
+                            <option value="dm_sans">DM Sans</option>
+                            <option value="georgia">Georgia (serif)</option>
+                            <option value="verdana">Verdana</option>
+                            <option value="courier">Courier (typewriter)</option>
+                        </select>
+                    </div>
+
+                    <fieldset class="studio_field style_group">
+                        <legend>Font style</legend>
+                        <div class="toggle_row">
+                            <button class="style_toggle" type="button" id="label_bold" aria-pressed="true"><span class="toggle_bold">B</span> Bold</button>
+                            <button class="style_toggle" type="button" id="label_italic" aria-pressed="false"><span class="toggle_italic">I</span> Italic</button>
+                        </div>
+                    </fieldset>
+
+                    <div class="studio_actions">
+                        <button class="studio_save" type="submit">Save label</button>
+                        <button class="studio_reset" type="button" id="label_reset">Reset</button>
+                    </div>
+                </form>
+
+                <div class="studio_preview">
+                    <p class="preview_caption">Preview</p>
+                    <div class="label_wall">
+                        <div class="exhibit_label" id="exhibit_label">
+                            <p class="label_title" id="preview_title">Untitled</p>
+                            <p class="label_artist">by {{first_name}}</p>
+                        </div>
+                    </div>
+
+                    <div class="contrast_badge is_ok" id="contrast_badge">
+                        <svg class="icon_ok" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
+                        <svg class="icon_bad" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l10 18H2z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg>
+                        <span id="contrast_text">Easy to read</span>
+                    </div>
+                    <p class="contrast_hint" id="contrast_hint">Visitors can read this label from a distance.</p>
+                    <p class="save_message" id="save_message" role="status" aria-live="polite"></p>
+                </div>
+            </div>
         </section>
 
         <section class="section event_info" aria-labelledby="event_heading">

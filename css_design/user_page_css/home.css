@@ -500,3 +500,265 @@ img {
         margin-left: 56px;
     }
 }
+
+/* ---------- Try it yourself: exhibit label designer ---------- */
+
+.studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.studio_controls,
+.studio_preview {
+    display: grid;
+    gap: 18px;
+    padding: 24px;
+    background-color: #ffffff;
+    border: 2px solid #1A1A1A;
+    border-radius: 20px;
+}
+
+.studio_field {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.studio_field label,
+.studio_field legend {
+    display: flex;
+    justify-content: space-between;
+    padding: 0;
+    font-weight: 700;
+}
+
+.studio_field output {
+    font-weight: 700;
+    color: #6b4e04;
+}
+
+.studio_row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.studio_input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    font: inherit;
+    color: #1A1A1A;
+    background-color: #ffffff;
+    border: 2px solid #8a8a8a;
+    border-radius: 10px;
+}
+
+.studio_input[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.color_input {
+    width: 100%;
+    height: 44px;
+    padding: 4px;
+    background-color: #ffffff;
+    border: 2px solid #8a8a8a;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.range_input {
+    width: 100%;
+    min-height: 44px;
+    accent-color: #8f6806;
+    cursor: pointer;
+}
+
+.studio_input:focus-visible,
+.color_input:focus-visible,
+.range_input:focus-visible {
+    outline: none;
+    border-color: #c8930f;
+    box-shadow: 0 0 0 3px rgba(200, 147, 15, 0.35);
+}
+
+.label_studio .field_hint {
+    margin: 0;
+    font-size: 13px;
+    color: #5a554c;
+}
+
+.toggle_row {
+    display: flex;
+    gap: 10px;
+}
+
+.style_toggle,
+.studio_reset {
+    min-height: 44px;
+    padding: 8px 18px;
+    font: 600 16px "DM Sans", sans-serif;
+    color: #1A1A1A;
+    background-color: #ffffff;
+    border: 2px solid #1A1A1A;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+.style_toggle[aria-pressed="true"] {
+    color: #ffffff;
+    background-color: #1A1A1A;
+}
+
+.toggle_bold {
+    font-weight: 800;
+}
+
+.toggle_italic {
+    font-style: italic;
+    font-family: Georgia, serif;
+}
+
+.studio_actions {
+    display: flex;
+    gap: 12px;
+}
+
+.studio_save {
+    flex: 1;
+    min-height: 48px;
+    font: 700 17px "DM Sans", sans-serif;
+    color: #1A1A1A;
+    background-color: #c8930f;
+    border: 2px solid #1A1A1A;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.studio_save:hover,
+.studio_reset:hover {
+    color: #ffffff;
+    background-color: #1A1A1A;
+}
+
+.style_toggle:focus-visible,
+.studio_save:focus-visible,
+.studio_reset:focus-visible {
+    outline: 3px solid #c8930f;
+    outline-offset: 2px;
+}
+
+.preview_caption {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5a554c;
+}
+
+/* The "wall" the label hangs on */
+.label_wall {
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    padding: 24px;
+    background-color: #ece6d8;
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.35) 75%, transparent 75%);
+    background-size: 24px 24px;
+    border-radius: 14px;
+}
+
+.exhibit_label {
+    width: min(100%, 320px);
+    padding: 20px 24px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(26, 26, 26, 0.18);
+    overflow-wrap: anywhere;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.label_studio .exhibit_label p {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.label_artist {
+    margin-top: 8px !important;
+    font-size: 0.75em;
+}
+
+.contrast_badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    border-radius: 10px;
+}
+
+.contrast_badge.is_ok {
+    color: #2f6b3a;
+    background-color: #e8f5ec;
+}
+
+.contrast_badge.is_bad {
+    color: #b42318;
+    background-color: #fcecea;
+}
+
+.contrast_badge svg {
+    flex: none;
+}
+
+.contrast_badge.is_ok .icon_bad,
+.contrast_badge.is_bad .icon_ok {
+    display: none;
+}
+
+.contrast_hint {
+    font-size: 15px;
+    color: #4a463f;
+}
+
+.save_message:empty {
+    display: none;
+}
+
+.save_message {
+    padding: 10px 14px;
+    font-weight: 700;
+    border-radius: 10px;
+}
+
+.save_message.is_saved {
+    color: #2f6b3a;
+    background-color: #e8f5ec;
+}
+
+.save_message.is_error {
+    color: #b42318;
+    background-color: #fcecea;
+}
+
+.save_message.is_pending {
+    color: #6b4e04;
+    background-color: #f6ecd2;
+}
+
+@media (max-width: 800px) {
+    .studio {
+        grid-template-columns: 1fr;
+    }
+
+    /* Preview first on small screens so changes are visible while editing */
+    .studio_preview {
+        order: -1;
+    }
+}
